@@ -1,0 +1,253 @@
+# All tournaments with slug along with placement of the top 3
+# ren player id: 4337390
+#ren user id: 2792560
+# ben user id: 668760
+# eric user id: 786888
+# ben player id: 1059094
+# mang0 player id: 19072590
+# eric player id 1247378 
+# ren vs HD set id: 83246212 
+# ren ult set id: 81432725
+# { "Authorization": "Bearer 7993a7406cb1f43c84f3891805e6968a" }
+# client id : 225
+# client secret: ee06c2b9b262382483de046721b8d7d047bb9e71c3e7046d6aff837a11ae199c
+#scone #4 event id: 1303536
+query TournamentsByState($state: String!, $perPage: Int!, $name: String!) {
+  tournaments(query: {
+    perPage: $perPage
+    filter: {
+      addrState: $state,
+      name: $name
+    }
+  }) {
+    nodes {
+      id
+      name
+      addrState
+      events {
+        id
+     	  name
+        standings(query: {
+          page: 1,
+          perPage: 3
+        }) {
+          nodes {
+            placement
+            entrant {
+              id
+              name
+            }
+          }
+        }
+    	}
+    }
+  }
+},
+{
+  "state": "MA",
+  "perPage": 10,
+  "name": "Scone"
+}
+
+# All of Ren's Sets
+query Sets {
+  player(id: 4337390) {
+    id
+    sets(perPage: 10, page: 2) {
+      nodes {
+        id
+        displayScore
+        event {
+          id
+          name
+          tournament {
+            id
+            name
+          }
+        }
+      }
+    }
+  }
+}
+# User Info:
+query UserInfo($slug: String!) {
+  user(slug: $slug) {
+      id
+      bio
+    	player {
+        gamerTag
+        id
+      }
+  }
+},
+{
+  "perPage": 10,
+  "slug": "85e021f4"
+}
+# recent placing for the player id given
+query MeleePlacings($id: ID!) {
+  player(id: $id) {
+    id
+    recentStandings(videogameId: 1, limit: 5){
+      entrant {
+        name
+        event {
+          name
+          tournament{
+            name
+          }
+          videogame{
+            displayName
+          }
+        }
+      }
+      placement
+    }
+    sets(perPage: 10, page: 2) {
+      nodes {
+        id
+        displayScore
+        event {
+          id
+          name
+          tournament {
+            id
+            name
+          }
+          
+        }
+      }
+    }
+  }
+}
+{
+  "id": 4337390
+}
+# current user's tournaments that they are admins for 
+query CurrentUserTournamentAdmin($perPage: Int!) {
+    tournaments(query: {
+      perPage: $perPage
+      filter: {
+        isCurrentUserAdmin: true
+      }
+    }) {
+    nodes {
+      id
+      name
+      slug
+    }
+  }
+},
+{
+  "perPage": 4
+}
+
+#set reporting
+mutation reportSet($setId: ID!, $winnerId: ID!) {
+  reportBracketSet(setId: $setId, winnerId: $winnerId) {
+    id
+    state
+  }
+},
+{
+  "setId": 65089253,
+  "winnerId": 14259653
+}
+{
+  "data": {
+    "reportBracketSet": [
+      {
+        "id": 65089254,
+        "state": 1
+      },
+      {
+        "id": 65089260,
+        "state": 3
+      },
+      {
+        "id": 65089261,
+        "state": 3
+      },
+      {
+        "id": 65089262,
+        "state": 1
+      },
+      {
+        "id": 65089253,
+        "state": 3
+      }
+    ]
+  }
+}
+# 770387 766449 762525 760842
+#All of the sets within an event
+query EventSets($eventId: ID!, $page: Int!, $perPage: Int!) {
+  event(id: $eventId) {
+    id
+    name
+    sets(
+      page: $page
+      perPage: $perPage
+      sortType: STANDARD
+    ) {
+      pageInfo {
+        total
+      }
+      nodes {
+        id
+        wPlacement
+        lPlacement
+        winnerId
+        slots {
+          id
+          entrant {
+            id
+            name
+          }
+        }
+      }
+    }
+  }
+},
+{
+  "eventId":1303536,
+  "page": 1,
+  "perPage": 3
+}
+
+query UserEvents($id: ID!, $perPage: Int!, $page: Int!) {
+    user(id: $id) {
+      player {
+          gamerTag
+          id
+      }
+    	tournaments(query: {perPage: $perPage, page:$page}) {
+      pageInfo{
+        totalPages
+      }
+    	nodes {
+        id
+        name
+        events {
+          id
+          name
+        }
+        
+      }
+    	}
+    
+      events(query: { perPage: $perPage, page: $page }) {
+        pageInfo {
+          totalPages
+        }
+        nodes {
+          id
+          name
+          tournament {
+            name
+          }
+        }
+      }
+    }
+}
+  
